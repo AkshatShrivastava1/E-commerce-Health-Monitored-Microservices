@@ -1,0 +1,18 @@
+%% architecture-diagram.mmd
+flowchart LR
+    Client[Client / Browser] -->|GET /health| Orders
+
+    subgraph Docker_Network
+        Catalog[Catalog Service :8001/health]
+        Cart[Cart Service :8002/health]
+        Orders[Orders Service :8000/health]
+    end
+
+    Orders -->|HTTPX GET /health| Catalog
+    Orders -->|HTTPX GET /health| Cart
+
+    Catalog -->|returns JSON status| Orders
+    Cart -->|returns JSON status| Orders
+
+    classDef svc fill:#eef,stroke:#88a;
+    class Catalog,Cart,Orders svc;

@@ -1,0 +1,42 @@
+# Ports on the left are host ports; right side are container ports.
+# Service names (catalog, cart, orders) act as DNS names on the Docker network.
+
+services:
+  catalog:
+    build: ./catalog
+    container_name: catalog
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  cart:
+    build: ./cart
+    container_name: cart
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  orders:
+    build: ./orders
+    container_name: orders
+    depends_on:
+      catalog:
+        condition: service_started
+      cart:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
